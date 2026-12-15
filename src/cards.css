@@ -1,0 +1,227 @@
+.prizebar,
+.prizebar > div,
+.prizebar span,
+.options {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.prizebar {
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding: 12px 23px;
+}
+.prizebar button,
+.options .create {
+  background: #a81c24;
+  color: white;
+  border-radius: 12px;
+  padding: 10px 18px;
+}
+.prizebar span {
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #f6f1e5;
+  padding: 7px 12px;
+  border-radius: 24px;
+}
+.prizebar .won,
+.sheet .hit,
+.options [aria-pressed="true"] {
+  background: #175441;
+  color: white;
+}
+.tickets {
+  width: min(1120px, 96%);
+  max-height: 88svh;
+  padding-top: 0;
+}
+.tickets header {
+  position: sticky;
+  top: 0;
+  padding: 16px 0;
+  background: #fffdf8;
+  border-bottom: 1px solid #e8ddc8;
+  z-index: 1;
+}
+.options {
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.options button {
+  padding: 9px 16px;
+  border: 1px solid #ddd3bf;
+  border-radius: 12px;
+}
+.sheets,
+.awards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(306px, 100%), 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+.sheets section,
+.awards > div {
+  border: 1px solid #e8ddc8;
+  border-radius: 15px;
+  padding: 14px;
+  background: #fcf7ed;
+  overflow-wrap: anywhere;
+}
+.sheets b,
+.awards b {
+  color: var(--red);
+}
+.lookup,
+.sheets input {
+  font: inherit;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ded5c0;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+.sheets strong {
+  display: block;
+  margin-top: 8px;
+}
+.sheet {
+  color: #153f34;
+  display: grid;
+  margin-top: 12px;
+  gap: 3px;
+}
+.sheet > div {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 7px;
+}
+.sheet .winning-row {
+  background: #f4c359;
+}
+.sheet span {
+  background: white;
+  border-radius: 5px;
+  text-align: center;
+  padding: 5px 0;
+  font-weight: 700;
+}
+.sheet span:empty {
+  background: #efe8d8;
+}
+.sheet .last {
+  background: var(--red);
+  color: white;
+}
+.celebrate {
+  text-align: center;
+  background: radial-gradient(ellipse at top, #216552, #08372e);
+  color: #fff8df;
+  border: 3px solid #eac578;
+  padding: 36px 22px;
+  max-height: 90svh;
+  overflow-wrap: anywhere;
+}
+.celebrate svg {
+  color: #ffd770;
+}
+.celebrate h2 {
+  justify-content: center;
+  font-size: clamp(36px, 7vw, 65px);
+  margin-bottom: 20px;
+}
+.winners strong {
+  display: block;
+  font: 700 clamp(28px, 5vw, 44px) var(--serif);
+  animation: glow 1s ease-in-out infinite alternate;
+}
+.winners small {
+  font-size: 18px;
+}
+.winners > div {
+  margin: 12px 0;
+}
+.celebrate .primary {
+  margin: 28px auto 0;
+  max-width: 230px;
+}
+@keyframes glow {
+  from {
+    opacity: 0.68;
+  }
+  to {
+    color: #ffdc84;
+    text-shadow: 0 0 24px #ffcd5688;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winners strong {
+    animation: none;
+  }
+}
+@media (max-width: 850px) {
+  .prizebar {
+    flex-direction: column;
+    padding: 10px;
+  }
+  .prizebar > div {
+    gap: 4px;
+    width: 100%;
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+  }
+  .prizebar span {
+    font-size: clamp(10px, 2.7vw, 14px);
+    padding: 4px;
+  }
+  .prizebar button {
+    width: 100%;
+    padding: 7px;
+  }
+  .tickets {
+    padding: 0 12px 12px;
+  }
+  .options {
+    gap: 6px;
+  }
+}
+
+.celebrate .sheet {
+  max-width: 380px;
+  margin: 12px auto 20px;
+}
+.celebrate .browse {
+  margin: 0 auto;
+  text-decoration: underline;
+}
+.celebrate .primary {
+  margin-top: 14px;
+}
+.awards summary {
+  cursor: pointer;
+  margin-top: 8px;
+}
+.awards small {
+  margin-left: 6px;
+}
+.tickets,
+.celebrate {
+  overscroll-behavior: contain;
+}
+.tickets header {
+  padding-block: 10px;
+}
+@media (max-width: 420px) {
+  .celebrate {
+    padding: 18px 10px;
+  }
+  .sheet span {
+    font-size: 14px;
+  }
+  .sheet > div {
+    gap: 2px;
+  }
+}

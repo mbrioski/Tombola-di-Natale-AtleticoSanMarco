@@ -2,12 +2,10 @@ import React, { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Grid3x3,
-  History,
   Play,
   RotateCcw,
   Volume2,
   VolumeX,
-  ChevronRight,
   X,
   Shuffle,
 } from "lucide-react";
@@ -16,15 +14,23 @@ import "@fontsource/playfair-display/latin-700.css";
 import "@fontsource/playfair-display/latin-700-italic.css";
 import { numbers, key, start, draw, restore } from "./game";
 import Pine from "./Pine";
+import Shardana from "./Shardana.jsx";
 import "./style.css";
 
+import { PrizeBar, CardDialog } from "./Cards.jsx";
+import { results } from "./cards.js";
+
 let sound;
-function chime() {
+function chime(party = false) {
   if (!sound) return;
-  [659, 988, 1318].forEach((frequency, i) => {
+  (party
+    ? [523, 659, 784, 1047, 784, 1047, 1318, 1568, 2093]
+    : [659, 988, 1318]
+  ).forEach((frequency, i) => {
     const tone = sound.createOscillator(),
       gain = sound.createGain();
     const time = sound.currentTime + i * 0.095;
+    if (party) tone.type = "triangle";
     tone.frequency.value = frequency;
     gain.gain.setValueAtTime(0.08, time);
     gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.8);
@@ -77,7 +83,27 @@ function App() {
   const dialog = useRef(null);
   const drawn = game?.deck.slice(0, game.count) || [];
   const latest = drawn.at(-1);
-  const done = drawn.length === 90;
+  const cards = game?.cards || [];
+  const active = drawn.length > 0;
+  const awards = results(cards, drawn);
+  const done = drawn.length === 90 || awards.some((a) => a.name === "Tombola");
+  const celebration =
+    game?.pending && awards.filter((a) => a.turn === drawn.length);
+  function save(next) {
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+      setError(false);
+    } catch {
+      setError(true);
+    }
+  }
+  function commit(next) {
+    save(next);
+    setGame(next);
+  }
+  function setup(newCards) {
+    commit({ deck: game?.deck || [], count: 0, cards: newCards });
+  }
   useEffect(() => {
     function sync(event) {
       if (event.key === key) setGame(restore(event.newValue));
@@ -86,8 +112,16 @@ function App() {
     return () => window.removeEventListener("storage", sync);
   }, []);
   function extract(fresh) {
-    if (rolling) return;
+    if (rolling || celebration?.length) return;
+    if (done) {
+      setup(cards);
+      return;
+    }
     const next = fresh ? start(game) : draw(game);
+    next.cards = cards;
+    next.pending = results(cards, next.deck.slice(0, next.count)).some(
+      (a) => a.turn === next.count,
+    );
     if (audio && window.AudioContext) {
       try {
         sound ??= new AudioContext();
@@ -95,24 +129,15 @@ function App() {
       } catch {}
     }
     setRolling(true);
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-      setError(false);
-    } catch {
-      setError(true);
-    }
+    save(next);
     setTimeout(
       () => {
         setGame(next);
         setRolling(false);
-        if (audio) chime();
+        if (audio) chime(next.pending);
       },
       matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 1100,
     );
-  }
-  function open(type) {
-    setModal(type);
-    dialog.current.showModal();
   }
   return (
     <>
@@ -127,6 +152,13 @@ function App() {
             ricaricando la pagina.
           </p>
         )}
+        <PrizeBar
+          cards={cards}
+          awards={awards}
+          active={active}
+          rolling={rolling}
+          open={() => setModal("cards")}
+        />
         <div className="layout">
           <section className="machine">
             <Ornament rolling={rolling} value={latest} />
@@ -135,7 +167,7 @@ function App() {
                 ? "Estrazione in corso…"
                 : done
                   ? "Partita conclusa!"
-                  : game
+                  : active
                     ? "Numero estratto"
                     : "Pronti a giocare?"}
               {latest && !rolling && <span className="sr"> {latest}</span>}
@@ -143,16 +175,16 @@ function App() {
             <button
               className="primary"
               disabled={rolling}
-              onClick={() => extract(!game || done)}
+              onClick={() => extract(!active || done)}
             >
-              {!game ? (
+              {!active ? (
                 <Play fill="currentColor" />
               ) : done ? (
                 <RotateCcw />
               ) : (
                 <Shuffle />
               )}
-              {!game
+              {!active
                 ? "Inizia partita"
                 : done
                   ? "Nuova partita"
@@ -166,7 +198,10 @@ function App() {
               >
                 {audio ? <Volume2 /> : <VolumeX />} Audio {audio ? "on" : "off"}
               </button>
-              <button disabled={!game || rolling} onClick={() => open("reset")}>
+              <button
+                disabled={!active || rolling}
+                onClick={() => dialog.current.showModal()}
+              >
                 <RotateCcw /> Ricomincia
               </button>
             </div>
@@ -193,67 +228,51 @@ function App() {
               ))}
             </div>
           </section>
-          <section className="card recent">
-            <h2>
-              <History />
-              Ultimi estratti
-            </h2>
-            <div className="list">
-              {Array.from({ length: 8 }, (_, i) => (
-                <span
-                  key={i}
-                  className={drawn.at(-1 - i) ? (i ? "marked" : "current") : ""}
-                >
-                  {drawn.at(-1 - i)}
-                </span>
-              ))}
-            </div>
-            <button disabled={!game} onClick={() => open("history")}>
-              Vedi tutti <ChevronRight />
-            </button>
-          </section>
         </div>
       </main>
+      <Shardana rolling={rolling} audio={audio} />
+      {!!celebration?.length && (
+        <CardDialog
+          celebrate
+          browse={() => setModal("cards")}
+          drawn={drawn}
+          cards={cards}
+          awards={celebration}
+          close={() => commit({ ...game, pending: false })}
+        />
+      )}
+      {modal === "cards" && (
+        <CardDialog
+          cards={cards}
+          awards={awards}
+          drawn={drawn}
+          update={setup}
+          close={() => setModal("")}
+        />
+      )}
       <dialog ref={dialog} aria-labelledby="modal-heading">
         <div className="row">
-          <h2 id="modal-heading">
-            {modal === "reset" ? "Ricominciare?" : "Numeri estratti"}
-          </h2>
+          <h2 id="modal-heading">Ricominciare?</h2>
           <button aria-label="Chiudi" onClick={() => dialog.current.close()}>
             <X />
           </button>
         </div>
-        {modal === "reset" ? (
-          <>
-            <p>
-              Perderai i numeri della partita in corso. Vuoi iniziarne una
-              nuova?
-            </p>
-            <div className="row">
-              <button onClick={() => dialog.current.close()}>Annulla</button>
-              <button
-                className="confirm"
-                onClick={() => {
-                  dialog.current.close();
-                  extract(true);
-                }}
-              >
-                Nuova partita
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <p>Dal primo all’ultimo estratto</p>
-            <div className="list">
-              {drawn.map((n) => (
-                <span className={n === latest ? "current" : "marked"} key={n}>
-                  {n}
-                </span>
-              ))}
-            </div>
-          </>
-        )}
+        <p>
+          Le estrazioni e i premi saranno azzerati. Potrai preparare le cartelle
+          prima di iniziare di nuovo.
+        </p>
+        <div className="row">
+          <button onClick={() => dialog.current.close()}>Annulla</button>
+          <button
+            className="confirm"
+            onClick={() => {
+              dialog.current.close();
+              setup(cards);
+            }}
+          >
+            Nuova partita
+          </button>
+        </div>
       </dialog>
     </>
   );

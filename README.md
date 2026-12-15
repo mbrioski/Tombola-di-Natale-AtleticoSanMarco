@@ -1,6 +1,17 @@
 # Tombola di Natale
 
-Tabellone React per chi conduce la tombola. Le cartelle restano ai giocatori.
+Tabellone React per chi conduce la tombola. Puoi giocare con cartelle digitali oppure usare soltanto il tabellone.
+
+## Cartelle e vincite
+
+1. Prima di iniziare, scegli **Crea cartelle**, seleziona 24, 36, 48 o 72 e premi **Genera cartelle**.
+2. Inserisci facoltativamente nome e cognome su ogni cartella. Premi **Fine**, poi **Inizia partita**. Anche le cartelle anonime partecipano.
+3. Dopo l’assegnazione premi **Vedi cartelle** e cerca per nome o numero. Durante la partita puoi anche aprire **Vedi cartella** nel riepilogo di un premio per rivedere la cartella al momento della vincita. Le assegnazioni restano bloccate fino al riavvio.
+4. Ogni annuncio mostra le cartelle vincenti. La riga premiata è bordata in oro e il numero decisivo è rosso. Premi **Vedi tutte le cartelle** per consultarle e **Chiudi** per tornare all’annuncio. Premi **Continua** per chiuderlo. Audio off disattiva anche la fanfara. La preferenza di sistema per il movimento ridotto disabilita il lampeggio.
+
+In `src/cards.js`, `generate` crea serie di sei cartelle con tutti i 90 numeri. Ogni cartella contiene 3 righe da 5 numeri. La funzione `results` ricava i premi dalla sequenza delle estrazioni. Ambo, terno, quaterna e cinquina richiedono rispettivamente 2, 3, 4 e 5 numeri sulla stessa riga. Una riga può vincere più premi. Ogni premio viene assegnato una sola volta, includendo i pari merito. La partita con cartelle termina alla prima tombola (15 numeri).
+
+**Ricomincia** azzera i premi e le estrazioni, mantenendo le cartelle e i nomi nel browser. Per cancellarli, apri le cartelle prima della prossima estrazione e scegli **Rimuovi tutte** e **Conferma**.
 
 ## Avvio con Docker Compose
 
