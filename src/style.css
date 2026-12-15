@@ -516,3 +516,73 @@ dialog::backdrop {
       0 0 0 6px #fbc878;
   }
 }
+
+.game-title {
+  position: relative;
+}
+.help-button {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  background: #fffdf8;
+  border: 1px solid #d5b66d;
+  border-radius: 50%;
+}
+.help-button svg {
+  width: 26px;
+  height: 26px;
+}
+dialog.instructions {
+  padding: 0;
+  width: min(590px, 94vw);
+  max-height: 90svh;
+}
+.instructions[open] {
+  display: flex;
+  flex-direction: column;
+}
+.instructions header {
+  padding: 10px 20px;
+  border-bottom: 1px solid #e8ddc8;
+}
+.instructions button {
+  width: 44px;
+  height: 44px;
+}
+.help-content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 22px 10px;
+  line-height: 1.5;
+}
+.help-content h3 {
+  margin: 16px 0 4px;
+  color: var(--red);
+  font-size: 17px;
+}
+.help-content p {
+  margin: 0 0 8px;
+}
+.instructions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px;
+  color: #ffda8c;
+  background: #10392f;
+  font: 700 22px var(--serif);
+  text-decoration: none;
+}
+.instructions a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  .game-title h1 {
+    font-size: min(8vw, 46px);
+    line-height: 44px;
+  }
+}

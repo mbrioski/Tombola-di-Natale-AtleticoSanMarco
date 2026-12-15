@@ -15,6 +15,7 @@ import "@fontsource/playfair-display/latin-700-italic.css";
 import { numbers, key, start, draw, restore } from "./game";
 import Pine from "./Pine";
 import Shardana from "./Shardana.jsx";
+import Instructions from "./Instructions.jsx";
 import "./style.css";
 
 import { PrizeBar, CardDialog } from "./Cards.jsx";
@@ -143,9 +144,12 @@ function App() {
     <>
       <Pine />
       <main>
-        <h1>
-          Tombola di <em>Natale</em>
-        </h1>
+        <div className="game-title">
+          <h1>
+            Tombola di <em>Natale</em>
+          </h1>
+          <Instructions rolling={rolling} />
+        </div>
         {error && (
           <p>
             Salvataggio locale non disponibile. La partita potrebbe andare persa
