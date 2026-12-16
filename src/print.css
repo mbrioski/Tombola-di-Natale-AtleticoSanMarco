@@ -1,0 +1,107 @@
+.print-cards {
+  display: none;
+}
+.prizebar .card-actions {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.prizebar .print-button,
+.tickets .print-button {
+  flex: 0 0 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 12px;
+  color: white;
+  background: #175441;
+}
+.tickets .print-button {
+  margin: 0 10px 0 auto;
+}
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  #root:has(.print-cards) {
+    display: block;
+    min-height: 0;
+    background: white;
+  }
+  #root:has(.print-cards) > :not(.print-cards),
+  #root:has(.print-cards) dialog,
+  #root:has(.print-cards) dialog::backdrop {
+    display: none;
+  }
+  .print-cards {
+    display: block;
+    font:
+      10pt Arial,
+      sans-serif;
+    color: #141414;
+  }
+  .print-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, 62mm);
+    break-inside: avoid;
+    border-top: 0.25mm dashed #888;
+    border-left: 0.25mm dashed #888;
+  }
+  .print-page + .print-page {
+    break-before: page;
+  }
+  .print-page article {
+    padding: 3mm 5mm;
+    border-bottom: 0.25mm dashed #888;
+    border-right: 0.25mm dashed #888;
+  }
+  .print-page header,
+  .paper-owner {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    height: 8mm;
+  }
+  .print-page header {
+    font:
+      bold 13pt Georgia,
+      serif;
+    color: #154835;
+  }
+  .print-page header svg {
+    width: 5mm;
+    height: 5mm;
+  }
+  .print-page header b {
+    margin-left: auto;
+    font:
+      bold 11pt Arial,
+      sans-serif;
+    color: #911b23;
+  }
+  .paper-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(3, 13mm);
+    border-top: 0.3mm solid;
+    border-left: 0.3mm solid;
+  }
+  .paper-grid span {
+    display: grid;
+    place-items: center;
+    border-right: 0.3mm solid;
+    border-bottom: 0.3mm solid;
+    font:
+      bold 21pt Arial,
+      sans-serif;
+  }
+  .paper-owner strong {
+    flex: 1;
+    overflow-wrap: anywhere;
+    line-height: 1.05;
+  }
+  .paper-owner strong:empty {
+    height: 5mm;
+    border-bottom: 0.2mm solid #777;
+  }
+}

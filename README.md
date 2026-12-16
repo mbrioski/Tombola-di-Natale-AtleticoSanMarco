@@ -27,6 +27,12 @@ A row can win more than one prize. Each prize is awarded once, with all ties rec
 
 **Restart** (*Ricomincia*) clears the draws and prizes but keeps the cards and player names in the browser. To delete them, open the cards before the next draw and select **Remove all** (*Rimuovi tutte*), then **Confirm** (*Conferma*).
 
+## Print and cut out the cards
+
+After generating cards, click the printer icon next to **View cards** or in the cards dialog. The browser prints the full set, including any names you entered, even when a search filter is active. Drawn numbers are left unmarked.
+
+Choose A4 landscape, single-sided printing, and turn off browser headers and footers. Cut along the dashed lines. Each page contains six cards, so 24, 36, 48, and 72 cards use 4, 6, 8, and 12 sheets respectively. Keep the same set in the app so automatic prize announcements match the printed cards.
+
 ## Run with Docker Compose
 
 Start Docker Desktop, open a terminal in the project directory, and run

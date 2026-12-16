@@ -3,17 +3,21 @@ import { X, Ticket, Check } from "lucide-react";
 import logo from "./assets/shardana-natale.png";
 import { generate, sizes, prizes } from "./cards.js";
 import "./cards.css";
+import { PrintButton } from "./PrintCards.jsx";
 
 export function PrizeBar({ cards, awards, active, rolling, open }) {
   if (active && !cards.length) return null;
   return (
     <section className="card prizebar">
-      <button disabled={rolling} onClick={open}>
-        <Ticket />
-        {cards.length
-          ? "Vedi cartelle (" + cards.length + ")"
-          : "Crea cartelle"}
-      </button>
+      <div className="card-actions">
+        <button disabled={rolling} onClick={open}>
+          <Ticket />
+          {cards.length
+            ? "Vedi cartelle (" + cards.length + ")"
+            : "Crea cartelle"}
+        </button>
+        {!!cards.length && <PrintButton disabled={rolling} />}
+      </div>
       <div>
         {prizes.map((name) => (
           <span
@@ -138,6 +142,7 @@ export function CardDialog({
               <h2 id={titleId}>
                 <Ticket /> {cards.length ? "Le cartelle" : "Crea cartelle"}
               </h2>
+              {!!cards.length && <PrintButton />}
               <button onClick={close}>
                 {active ? "Chiudi" : "Fine"} <X size={18} />
               </button>

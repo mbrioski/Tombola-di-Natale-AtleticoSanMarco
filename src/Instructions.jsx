@@ -39,8 +39,15 @@ export default function Instructions({ rolling }) {
             <b>Fine</b>.
           </p>
           <p>
-            Se giochi con cartelle di carta, puoi saltare questo passaggio e
-            controllare le vincite a mano.
+            Per giocare su carta, premi l’icona della stampante accanto a{" "}
+            <b>Vedi cartelle</b>. Stampa tutte le cartelle su A4 orizzontale, a
+            facciata singola, e ritagliale lungo i tratteggi. Distribuiscile e
+            segna i numeri seguendo il tabellone. Mantieni le stesse cartelle
+            nel gioco per il controllo automatico delle vincite.
+          </p>
+          <p>
+            Se hai già cartelle di carta diverse, salta la generazione e
+            controlla le vincite a mano.
           </p>
           <h3>2. Estrai i numeri</h3>
           <p>

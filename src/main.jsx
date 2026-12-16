@@ -13,6 +13,7 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource/playfair-display/latin-700.css";
 import "@fontsource/playfair-display/latin-700-italic.css";
 import { numbers, key, start, draw, restore } from "./game";
+import { PrintCards } from "./PrintCards.jsx";
 import Pine from "./Pine";
 import Shardana from "./Shardana.jsx";
 import Instructions from "./Instructions.jsx";
@@ -143,6 +144,7 @@ function App() {
   return (
     <>
       <Pine />
+      <PrintCards cards={cards} />
       <main>
         <div className="game-title">
           <h1>
