@@ -6,6 +6,7 @@ import {
   RotateCcw,
   Volume2,
   VolumeX,
+  Speech,
   X,
   Shuffle,
 } from "lucide-react";
@@ -14,6 +15,8 @@ import "@fontsource/playfair-display/latin-700.css";
 import "@fontsource/playfair-display/latin-700-italic.css";
 import { numbers, key, start, draw, restore } from "./game";
 import { PrintCards } from "./PrintCards.jsx";
+import smorfia from "./smorfia.json";
+import { prepareAnnouncement, stopAnnouncement } from "./announcer.js";
 import Pine from "./Pine";
 import Shardana from "./Shardana.jsx";
 import Instructions from "./Instructions.jsx";
@@ -21,26 +24,6 @@ import "./style.css";
 
 import { PrizeBar, CardDialog } from "./Cards.jsx";
 import { results } from "./cards.js";
-
-let sound;
-function chime(party = false) {
-  if (!sound) return;
-  (party
-    ? [523, 659, 784, 1047, 784, 1047, 1318, 1568, 2093]
-    : [659, 988, 1318]
-  ).forEach((frequency, i) => {
-    const tone = sound.createOscillator(),
-      gain = sound.createGain();
-    const time = sound.currentTime + i * 0.095;
-    if (party) tone.type = "triangle";
-    tone.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.08, time);
-    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.8);
-    tone.connect(gain).connect(sound.destination);
-    tone.start(time);
-    tone.stop(time + 0.81);
-  });
-}
 
 function Ornament({ value, rolling }) {
   return (
@@ -104,6 +87,7 @@ function App() {
     setGame(next);
   }
   function setup(newCards) {
+    stopAnnouncement();
     commit({ deck: game?.deck || [], count: 0, cards: newCards });
   }
   useEffect(() => {
@@ -124,19 +108,19 @@ function App() {
     next.pending = results(cards, next.deck.slice(0, next.count)).some(
       (a) => a.turn === next.count,
     );
-    if (audio && window.AudioContext) {
-      try {
-        sound ??= new AudioContext();
-        sound.resume();
-      } catch {}
-    }
+    const announce =
+      audio &&
+      prepareAnnouncement(next.deck[next.count - 1], {
+        draw: true,
+        prize: next.pending,
+      });
     setRolling(true);
     save(next);
     setTimeout(
       () => {
         setGame(next);
         setRolling(false);
-        if (audio) chime(next.pending);
+        if (announce) announce();
       },
       matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 1100,
     );
@@ -169,14 +153,25 @@ function App() {
           <section className="machine">
             <Ornament rolling={rolling} value={latest} />
             <div className="status" role="status">
-              {rolling
-                ? "Estrazione in corso…"
-                : done
-                  ? "Partita conclusa!"
-                  : active
-                    ? "Numero estratto"
-                    : "Pronti a giocare?"}
-              {latest && !rolling && <span className="sr"> {latest}</span>}
+              {rolling ? (
+                "Estrazione in corso…"
+              ) : latest ? (
+                <button
+                  className="smorfia"
+                  disabled={!audio}
+                  aria-label={`Riascolta il ${latest}. ${smorfia[latest].join(" ")}`}
+                  onClick={() => prepareAnnouncement(latest)()}
+                >
+                  <span>
+                    {smorfia[latest][0]}{" "}
+                    {audio && <Speech aria-hidden="true" />}
+                  </span>
+                  {smorfia[latest][1] && <small>{smorfia[latest][1]}</small>}
+                  {done && <small>Partita conclusa!</small>}
+                </button>
+              ) : (
+                "Pronti a giocare?"
+              )}
             </div>
             <button
               className="primary"
@@ -200,7 +195,10 @@ function App() {
               <button
                 disabled={rolling}
                 aria-pressed={audio}
-                onClick={() => setAudio(!audio)}
+                onClick={() => {
+                  stopAnnouncement();
+                  setAudio(!audio);
+                }}
               >
                 {audio ? <Volume2 /> : <VolumeX />} Audio {audio ? "on" : "off"}
               </button>

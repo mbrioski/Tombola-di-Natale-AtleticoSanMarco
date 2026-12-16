@@ -586,3 +586,43 @@ dialog.instructions {
     line-height: 44px;
   }
 }
+
+.status:has(.smorfia) {
+  margin: 10px auto 16px;
+  max-width: 100%;
+}
+.smorfia {
+  flex-direction: column;
+  text-align: center;
+  font: 700 22px/1.2 var(--serif);
+  padding: 0;
+  gap: 4px;
+}
+.smorfia svg {
+  vertical-align: middle;
+  color: var(--gold);
+}
+.smorfia small {
+  font:
+    500 15px/1.2 "DM Sans Variable",
+    sans-serif;
+}
+.smorfia:disabled {
+  opacity: 1;
+}
+@media (max-width: 760px) {
+  .status:has(.smorfia) {
+    margin: 16px auto 7px;
+  }
+  .smorfia {
+    font-size: 16px;
+    gap: 2px;
+  }
+  .smorfia svg {
+    width: 15px;
+    height: 15px;
+  }
+  .smorfia small {
+    font-size: 12px;
+  }
+}

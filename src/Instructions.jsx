@@ -56,6 +56,12 @@ export default function Instructions({ rolling }) {
             numero, il verde i precedenti. Con <b>Vedi cartelle</b> puoi cercare
             per nome o numero.
           </p>
+          <p>
+            Con <b>Audio on</b> una voce annuncia il numero e il significato
+            della Smorfia napoletana. Tocca la frase sotto la pallina per
+            riascoltarla. Alcune espressioni tradizionali sono esplicite.{" "}
+            <b>Audio off</b> silenzia voce e suoni.
+          </p>
           <h3>3. Controlla le vincite</h3>
           <p>
             Sulla stessa riga, 2 numeri fanno <b>ambo</b>, 3 <b>terno</b>, 4{" "}

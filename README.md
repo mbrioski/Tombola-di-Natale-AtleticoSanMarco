@@ -61,3 +61,9 @@ Host the game in a single tab. The saved game is tied to the browser profile and
 ## Repeatable tests
 
 The `random` parameter of `start` lets tests simulate two identical shuffles. The same technique is useful when evaluating AI systems that call tools. A simulated tool response lets you test an application rule consistently even when the real tool returns different results.
+
+## Neapolitan Smorfia announcements
+
+With audio on, each draw plays a short Italian voice clip with the number and its traditional Neapolitan expression. Tap the expression to replay it. Some entries contain explicit language. Turning audio off stops playback and keeps the text visible.
+
+The 90 entries in `src/smorfia.json` follow the supplied PDF *The numbers of the tombola (in italian)*. The MP3s in `src/assets/smorfia/` were synthesized offline with Piper's Italian Paola voice. Some include a short joke. Dialect pronunciation is approximate. The browser fetches only the clip for the current number. If the clip fails to load, the browser's speech synthesis can read the text. No speech server or API key is required.
