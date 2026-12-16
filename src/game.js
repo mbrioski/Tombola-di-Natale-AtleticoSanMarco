@@ -42,7 +42,7 @@ export function restore(raw) {
       };
     }
   } catch {
-    // Nessuna partita valida.
+    // No valid saved game was found.
   }
   return null;
 }

@@ -1,59 +1,57 @@
-# Tombola di Natale
+# Christmas Tombola
 
-Tabellone React per chi conduce la tombola. Puoi giocare con cartelle digitali oppure usare soltanto il tabellone.
+A React board for hosting Tombola, the Italian bingo game. You can play with digital cards or use the board on its own with paper cards.
 
-## Cartelle e vincite
+## Cards and prizes
 
-1. Prima di iniziare, scegli **Crea cartelle**, seleziona 24, 36, 48 o 72 e premi **Genera cartelle**.
-2. Inserisci facoltativamente nome e cognome su ogni cartella. Premi **Fine**, poi **Inizia partita**. Anche le cartelle anonime partecipano.
-3. Dopo l’assegnazione premi **Vedi cartelle** e cerca per nome o numero. Durante la partita puoi anche aprire **Vedi cartella** nel riepilogo di un premio per rivedere la cartella al momento della vincita. Le assegnazioni restano bloccate fino al riavvio.
-4. Ogni annuncio mostra le cartelle vincenti. La riga premiata è bordata in oro e il numero decisivo è rosso. Premi **Vedi tutte le cartelle** per consultarle e **Chiudi** per tornare all’annuncio. Premi **Continua** per chiuderlo. Audio off disattiva anche la fanfara. La preferenza di sistema per il movimento ridotto disabilita il lampeggio.
+The interface is in Italian. The steps below include the button labels as they appear in the game.
 
-In `src/cards.js`, `generate` crea serie di sei cartelle con tutti i 90 numeri. Ogni cartella contiene 3 righe da 5 numeri. La funzione `results` ricava i premi dalla sequenza delle estrazioni. Ambo, terno, quaterna e cinquina richiedono rispettivamente 2, 3, 4 e 5 numeri sulla stessa riga. Una riga può vincere più premi. Ogni premio viene assegnato una sola volta, includendo i pari merito. La partita con cartelle termina alla prima tombola (15 numeri).
+1. Before the first draw, choose **Create cards** (*Crea cartelle*), select 24, 36, 48, or 72 cards, and click **Generate cards** (*Genera cartelle*).
+2. Optionally enter each player's first and last name on their cards. Cards without a name can also win. Click **Done** (*Fine*), then **Start game** (*Inizia partita*).
+3. Select **View cards** (*Vedi cartelle*) to search by player name or card number. Once the game starts, card assignments stay locked until you restart. In the prize summary, select **View card** (*Vedi cartella*) to see the card as it looked when it won.
+4. Each prize announcement shows all winning cards. A gold border highlights the winning row, and red marks the number that completed it. Choose **View all cards** (*Vedi tutte le cartelle*) to browse the cards, then **Close** (*Chiudi*) to return to the announcement. Select **Continue** (*Continua*) to dismiss it.
 
-**Ricomincia** azzera i premi e le estrazioni, mantenendo le cartelle e i nomi nel browser. Per cancellarli, apri le cartelle prima della prossima estrazione e scegli **Rimuovi tutte** e **Conferma**.
+**Audio off** also mutes the victory fanfare. Enabling reduced motion in your system settings turns off the flashing effect.
 
-## Avvio con Docker Compose
+In [src/cards.js](src/cards.js), `generate` creates sets of six cards. Each set covers all 90 numbers exactly once. Each card has three rows of five numbers. The `results` function determines the winners from the order in which the numbers were drawn.
 
-Con Docker Desktop attivo, apri un terminale nella cartella del progetto ed esegui
+| Prize | Requirement |
+| --- | --- |
+| Ambo | 2 numbers in the same row |
+| Terno | 3 numbers in the same row |
+| Quaterna | 4 numbers in the same row |
+| Cinquina | 5 numbers in the same row |
+| Tombola | All 15 numbers on one card |
+
+A row can win more than one prize. Each prize is awarded once, with all ties recognized. When you use digital cards, the game ends at the first Tombola.
+
+**Restart** (*Ricomincia*) clears the draws and prizes but keeps the cards and player names in the browser. To delete them, open the cards before the next draw and select **Remove all** (*Rimuovi tutte*), then **Confirm** (*Conferma*).
+
+## Run with Docker Compose
+
+Start Docker Desktop, open a terminal in the project directory, and run
 
 ```sh
 docker compose up
 ```
 
-Apri [la Tombola](http://127.0.0.1:4180/) quando Nginx è pronto. Al primo avvio Docker scarica le dipendenze, esegue i test e compila il sito. Node e npm sono inclusi nella fase di build. Il container finale serve i file statici con Nginx.
+Open [Christmas Tombola](http://127.0.0.1:4180/) once Nginx is ready. On the first run, Docker downloads the dependencies, runs the tests, and builds the site. The build stage includes Node.js and npm. The final container uses Nginx to serve the static files.
 
-- Premi Ctrl+C per fermare il servizio in primo piano.
-- Per avviarlo in background usa `docker compose up -d` e per fermare il servizio usa `docker compose stop`.
-- Dopo modifiche al codice esegui `docker compose up --build`.
+- Press Ctrl+C to stop the service when running in the foreground.
+- Run `docker compose up -d` to start the service in the background and `docker compose stop` to stop it.
+- After changing the code, run `docker compose up --build`.
 
-Usa sempre lo stesso indirizzo per ritrovare la partita. Il browser separa i salvataggi anche quando cambia solo la porta.
+Use the same URL to resume a game. The browser keeps separate saves even when only the port changes.
 
-## Sviluppo senza Docker con Node.js 22 e npm
 
-- `npm ci` installa le dipendenze dal lockfile.
-- `npm run dev` avvia Vite.
-- `npm test` controlla estrazioni, riavvio e recupero.
-- `npm run build` genera la cartella statica dist.
-- `npm run preview` serve la build in locale.
+## Draws and saved games
 
-## Pubblicazione su S3
+In [src/game.js](src/game.js), `start` shuffles the numbers from 1 to 90 using the Fisher–Yates algorithm. If the first number matches the first draw of the previous game, it swaps that number with another one. The `draw` function advances one position, and `restore` validates the saved data.
 
-Carica il contenuto di dist nella cartella del bucket servita dal sito. Mantieni index.html e assets allo stesso livello. Usa index.html come documento iniziale. Per un sito con CloudFront e origine S3 privata imposta index.html come oggetto radice predefinito. I percorsi delle risorse sono relativi. Non servono un server Node, API o database in produzione.
+In [src/main.jsx](src/main.jsx), `extract` saves the draw order and count to `localStorage` before the animation starts. The game asks for confirmation when you select **Restart** (*Ricomincia*).
 
-Per aggiornare un sito già configurato, con AWS CLI autorizzata, sostituisci NOME-BUCKET e usa i due comandi in ordine.
+Host the game in a single tab. The saved game is tied to the browser profile and site origin. Switching devices, domains, or profiles makes the existing save unavailable. Clearing site data deletes it. Anyone with access to the browser can inspect the draw order, so the game is unsuitable for contests with valuable prizes.
 
-```sh
-aws s3 sync dist/assets/ s3://NOME-BUCKET/assets/
-aws s3 cp dist/index.html s3://NOME-BUCKET/index.html --cache-control no-cache
-```
+## Repeatable tests
 
-## Regole e memoria
-
-In src/game.js, start mescola 1–90 con Fisher–Yates e cambia il primo numero se coincide con quello della partita precedente. draw avanza di una posizione. restore verifica i dati salvati. In src/main.jsx, extract salva ordine e conteggio in localStorage prima dell’animazione. Il pulsante Ricomincia chiede conferma.
-
-Usa una sola scheda per condurre la partita. Lo stato appartiene al browser e all’origine del sito. Cambiare dispositivo, dominio o profilo, oppure cancellare i dati del sito, impedisce di ritrovare la partita. L’ordine è leggibile dal browser e non è pensato per concorsi con premi di valore.
-
-## Test ripetibili
-
-Il parametro random di start permette di simulare due mescolamenti identici. Lo stesso principio è utile nelle eval di sistemi AI con tool calling. Simulando una risposta dello strumento si può verificare una regola dell’applicazione anche quando l’output reale varia.
+The `random` parameter of `start` lets tests simulate two identical shuffles. The same technique is useful when evaluating AI systems that call tools. A simulated tool response lets you test an application rule consistently even when the real tool returns different results.

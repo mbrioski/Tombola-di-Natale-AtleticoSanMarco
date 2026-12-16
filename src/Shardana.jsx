@@ -13,7 +13,7 @@ export default function Shardana({ rolling, audio }) {
     const video = player.current;
     video.muted = !audio;
     video.currentTime = 0;
-    // I controlli restano disponibili se il browser blocca l’avvio automatico.
+    // Playback controls remain available if the browser blocks autoplay.
     video.play().catch(() => {});
   }
 

@@ -9,7 +9,7 @@ function shuffle(items) {
   return items;
 }
 
-// Distribuisce prima ai destinatari con più posti liberi, sorteggiando i pari merito.
+// Prioritize recipients with the most free slots and break ties randomly.
 function distribute(columns, destinations, capacity, minimum) {
   const slots = Array.from({ length: destinations }, () => ({
     space: capacity,
@@ -35,7 +35,7 @@ function series() {
     columns[Math.min(8, Math.floor(n / 10))].push(n);
   return distribute(columns.map(shuffle), 6, 15, 1).map((cols) => {
     const rows = distribute(cols, 3, 5, 0);
-    // La distribuzione sceglie le posizioni. Riordina i numeri dall'alto in basso.
+    // Once the positions are set, sort each column from top to bottom.
     for (let i = 0; i < 9; i++) {
       const values = rows.flatMap((row) => row[i]).sort((a, b) => a - b);
       for (const row of rows) row[i] = row[i].length ? values.shift() : null;
@@ -87,7 +87,7 @@ export function validCards(cards) {
   );
 }
 
-// Il secondo, terzo, quarto e quinto tempo di uscita di ogni riga determinano i premi.
+// The second through fifth matches in each row determine when it qualifies for each row prize.
 export function results(cards, drawn) {
   const times = new Map(drawn.map((n, i) => [n, i + 1]));
   const awards = prizes.map((name) => ({ name, turn: Infinity, winners: [] }));
