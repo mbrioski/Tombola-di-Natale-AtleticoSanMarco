@@ -196,77 +196,40 @@ i {
   height: 50%;
   background: linear-gradient(90deg, #aa7134, #fff2af, #a5762e);
 }
-.cap {
+.club-emblem {
   position: absolute;
-  top: calc(59% - min(33.5cqw, 38cqh) - 8%);
-  left: 39%;
-  width: 22%;
-  height: 11%;
-  border-radius: 7px;
-  background: repeating-linear-gradient(
-    90deg,
-    #af7025,
-    #ffe9a1 9%,
-    #d19b41 13%
-  );
-  box-shadow: inset 0 5px #ffe09b;
-}
-.cap:before {
-  content: "";
-  position: absolute;
-  width: 32%;
-  aspect-ratio: 1;
-  border: 3px solid #edc372;
-  border-radius: 50%;
-  left: 28%;
-  bottom: 96%;
-}
-.ball {
-  position: absolute;
-  top: 59%;
+  top: 51%;
   transform: translateY(-50%);
   width: 100%;
+  container-type: inline-size;
+}
+.club-emblem img {
+  display: block;
+  width: 100%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #fbc878, 0 12px 22px #001c1a70;
+}
+.club-emblem:has(.draw-number) img {
+  width: 84%;
+  translate: -4% -8%;
+}
+.draw-number {
+  position: absolute;
+  right: -6%;
+  bottom: -16%;
+  display: grid;
+  place-items: center;
+  width: 49%;
   aspect-ratio: 1;
   border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(ellipse 20% 10% at 33% 10%, #ffffff72, transparent),
-    radial-gradient(
-      circle at 37% 22%,
-      #ff6450,
-      #da1e23 36%,
-      #ac0714 59%,
-      #710813 76%,
-      #eb342a 87%
-    );
-  box-shadow:
-    inset 0 2px 4px #ffcd91aa,
-    inset -4px -6px 12px #56040460,
-    0 17px 22px #001c1a70;
-}
-.face {
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  width: 67%;
-  height: 67%;
-  background: radial-gradient(circle at 35% 20%, #fffef7, #fff3d4 72%, #eac58c);
+  background: #fff8e6;
   color: #a1161d;
-  font: 700 min(24cqw, 27cqh)/1 Georgia;
-  box-shadow:
-    0 0 0 4px #db9d3e,
-    0 0 0 6px #ffdb86,
-    0 0 0 9px #990c15,
-    0 0 0 10px #fbc878,
-    0 4px 10px 6px #58060899;
+  font: 700 31cqw/1 Georgia;
+  box-shadow: 0 0 0 3px #af2027, 0 0 0 5px #ffdb86, 0 5px 12px #001c1a70;
   animation: pop 0.4s;
 }
 .swing {
   animation: swing 1.1s ease-in-out;
-}
-.swing .face {
-  filter: blur(8px);
 }
 @keyframes swing {
   0%,
@@ -428,12 +391,6 @@ dialog::backdrop {
   .string {
     width: min(78%, 116px);
   }
-  .cap {
-    top: calc(59% - min(16.13vw - 4.4px, 58px) - 8%);
-  }
-  .face {
-    font-size: min(11vw, 45px);
-  }
   .status {
     margin: 8px auto 0;
     font-size: 19px;
@@ -507,13 +464,6 @@ dialog::backdrop {
   }
   .scene i:nth-child(odd) {
     display: none;
-  }
-  .face {
-    box-shadow:
-      0 0 0 2px #db9d3e,
-      0 0 0 3px #ffdb86,
-      0 0 0 5px #990c15,
-      0 0 0 6px #fbc878;
   }
 }
 

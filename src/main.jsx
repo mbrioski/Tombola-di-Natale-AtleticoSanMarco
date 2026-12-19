@@ -17,7 +17,9 @@ import { numbers, key, start, draw, restore } from "./game";
 import { PrintCards } from "./PrintCards.jsx";
 import smorfia from "./smorfia.json";
 import { prepareAnnouncement, stopAnnouncement } from "./announcer.js";
+import clubLogo from "./assets/atletico-san-marco.jpg";
 import Pine from "./Pine";
+import PhotoCollage from "./PhotoCollage";
 import Shardana from "./Shardana.jsx";
 import Instructions from "./Instructions.jsx";
 import "./style.css";
@@ -25,7 +27,7 @@ import "./style.css";
 import { PrizeBar, CardDialog } from "./Cards.jsx";
 import { results } from "./cards.js";
 
-function Ornament({ value, rolling }) {
+function ClubEmblem({ value, rolling }) {
   return (
     <div className="scene" aria-hidden="true">
       {Array.from({ length: 26 }, (_, i) => (
@@ -42,11 +44,9 @@ function Ornament({ value, rolling }) {
         </i>
       ))}
       <div className={"string " + (rolling ? "swing" : "")}>
-        <div className="cap" />
-        <div className="ball">
-          <div className="face" key={value}>
-            {value || "?"}
-          </div>
+        <div className="club-emblem">
+          <img src={clubLogo} alt="Atletico San Marco Cabras" />
+          {value && !rolling && <span className="draw-number">{value}</span>}
         </div>
       </div>
     </div>
@@ -128,6 +128,7 @@ function App() {
   return (
     <>
       <Pine />
+      <PhotoCollage />
       <PrintCards cards={cards} />
       <main>
         <div className="game-title">
@@ -151,7 +152,7 @@ function App() {
         />
         <div className="layout">
           <section className="machine">
-            <Ornament rolling={rolling} value={latest} />
+            <ClubEmblem rolling={rolling} value={latest} />
             <div className="status" role="status">
               {rolling ? (
                 "Estrazione in corso…"
@@ -218,18 +219,20 @@ function App() {
               </h2>
               <span className="count">{drawn.length} / 90 estratti</span>
             </div>
-            <div className="grid">
-              {numbers.map((n) => (
-                <div
-                  key={n}
-                  className={
-                    latest === n ? "current" : drawn.includes(n) ? "marked" : ""
-                  }
-                >
-                  {n}
-                  {drawn.includes(n) && <span className="sr"> estratto</span>}
-                </div>
-              ))}
+            <div className="board-numbers">
+              <div className="grid">
+                {numbers.map((n) => (
+                  <div
+                    key={n}
+                    className={
+                      latest === n ? "current" : drawn.includes(n) ? "marked" : ""
+                    }
+                  >
+                    {n}
+                    {drawn.includes(n) && <span className="sr"> estratto</span>}
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
         </div>
