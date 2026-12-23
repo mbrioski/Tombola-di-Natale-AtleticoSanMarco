@@ -64,6 +64,6 @@ The `random` parameter of `start` lets tests simulate two identical shuffles. Th
 
 ## Neapolitan Smorfia announcements
 
-With audio on, each draw plays a short Italian voice clip with the number and its traditional Neapolitan expression. Tap the expression to replay it. Some entries contain explicit language. Turning audio off stops playback and keeps the text visible.
+The photo introduction plays `src/assets/inno-san-marco.mp3` to the end, even if the slideshow is skipped. If autoplay is blocked, click the background or use “Ascolta inno” to start playback.
 
-The 90 entries in `src/smorfia.json` follow the supplied PDF *The numbers of the tombola (in italian)*. The MP3s in `src/assets/smorfia/` were synthesized offline with Piper's Italian Paola voice. Some include a short joke. Dialect pronunciation is approximate. The browser fetches only the clip for the current number. If the clip fails to load, the browser's speech synthesis can read the text. No speech server or API key is required.
+With audio on, each draw uses the browser’s Italian speech synthesis to read the number and Italian meaning. Tap the expression to replay it. Both lines remain visible when audio is off. The 90 entries in `src/smorfia.json` follow the supplied PDF *The numbers of the tombola (in italian)*. Numbers 1, 13 and 25 have a single Italian line. No speech server or API key is required.

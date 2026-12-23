@@ -1,23 +1,10 @@
-.board.card {
-  background: linear-gradient(#fffdf8 48px, transparent 90px);
-}
-.board, .board-numbers {
-  pointer-events: none;
-}
-.board .grid div:not(.marked, .current) {
-  background: #fffdf8b8;
-  border-color: #ffffffab;
-  color: #072c24;
-  font-weight: 800;
-  text-shadow: 0 0 4px white, 0 0 2px white;
-}
 .photo-collage {
   position: absolute;
   inset: 0;
   overflow: hidden;
   animation: above-game 4.9s;
   pointer-events: none;
-  --edge: max(7vw, (100% - 1080px) / 4);
+  --edge: max(6.5%, (100% - 1080px) / 4);
 }
 .photo-collage button {
   position: absolute;
@@ -26,8 +13,10 @@
   left: var(--x);
   top: var(--y);
   translate: -50% -50%;
-  width: min(32cqh, var(--edge) * 1.8);
-  height: 29%;
+  --x: var(--edge);
+  --y: calc((var(--row) + 0.5) * 18%);
+  width: min(24vh, var(--edge) * 1.68);
+  height: 16%;
   transform: rotate(var(--tilt));
   padding: 5px 5px 12px;
   background: white;
@@ -36,42 +25,42 @@
   animation: photo-fall 3s ease-out var(--delay) backwards,
     photo-sway 3s ease-in-out var(--delay) backwards;
 }
-.photo-collage button:nth-child(1) { --x: var(--edge); --y: 17%; height: 22%; }
-.photo-collage button:nth-child(2) { --x: calc(100% - var(--edge)); --y: 28%; }
-.photo-collage button:nth-child(3) { --x: var(--edge); --y: 48%; height: 34%; }
-.photo-collage button:nth-child(6) { --x: var(--edge); --y: 81%; }
-.photo-collage button:nth-child(8) { --x: calc(100% - var(--edge)); --y: 71%; height: 36%; }
-.photo-collage button:is(:nth-child(4), :nth-child(5), :nth-child(7), :nth-child(9)) {
-  width: calc(var(--w) * 0.58);
-  height: calc(var(--h) * 0.57);
-  --x: calc(var(--left) + var(--w) * 0.24);
-  --y: calc(var(--top) + var(--h) * 0.24);
+.photo-collage button:nth-child(even) {
+  --x: calc(100% - var(--edge));
+  --y: calc((var(--row) + 0.5) * 22.5%);
+  height: 19%;
 }
-.photo-collage button:is(:nth-child(5), :nth-child(9)) {
-  --x: calc(var(--left) + var(--w) * 0.76);
-}
-.photo-collage button:is(:nth-child(7), :nth-child(9)) {
-  --y: calc(var(--top) + var(--h) * 0.76);
-}
-#root main {
-  position: relative;
-  pointer-events: none;
-}
-main > :not(.layout), .machine { pointer-events: auto; }
 @media (min-width: 1200px) {
   #root main { width: min(1080px, 74%); }
 }
 @media (width < 1200px) {
-  .photo-collage {
-    
-    --band: min(23vw, 190px);
+  #root main { margin-top: 12vw; }
+  .photo-collage button:nth-child(n) {
+    --x: calc((var(--index) + 0.5) * 100% / 9);
+    --y: 6.5vw;
+    width: 10.4%;
+    height: 10vw;
+    padding: 3px 3px 7px;
   }
-  #root main { margin-top: min(23vw, 190px); }
-  .photo-collage button:nth-child(1) { --x: 13%; --y: calc(var(--band) * 0.58); width: 27%; height: calc(var(--band) * 0.75); }
-  .photo-collage button:nth-child(2) { --x: 33%; --y: calc(var(--band) * 0.72); width: 18%; height: var(--band); }
-  .photo-collage button:nth-child(3) { --x: 51%; --y: calc(var(--band) * 0.54); width: 19%; height: var(--band); }
-  .photo-collage button:nth-child(6) { --x: 71%; --y: calc(var(--band) * 0.68); width: 22%; height: var(--band); }
-  .photo-collage button:nth-child(8) { --x: 91%; --y: calc(var(--band) * 0.53); width: 20%; height: var(--band); }
+  #root > button.anthem {
+    position: static;
+    align-self: center;
+    order: 1;
+    margin-bottom: 16px;
+  }
+}
+@media (max-width: 760px) {
+  #root main { margin-top: 36vw; }
+  .photo-collage button:nth-child(n) {
+    --x: calc((var(--index) + 0.5) * 20%);
+    --y: 10vw;
+    width: 19%;
+    height: 17vw;
+  }
+  .photo-collage button:nth-child(n + 6) {
+    --x: calc((var(--index) - 4) * 20%);
+    --y: 28vw;
+  }
 }
 .photo-collage button:focus-visible {
   z-index: 1;
@@ -169,4 +158,23 @@ dialog.photo-album[open] {
 }
 @keyframes above-game {
   from, to { z-index: 1; }
+}
+
+button.anthem {
+  position: fixed;
+  z-index: 3;
+  top: auto;
+  bottom: 2.5vmin;
+  right: 2.5vmin;
+  width: auto;
+  height: 44px;
+  padding: 0 1rem;
+  border-radius: 24px;
+  background: white;
+  color: #071712;
+  box-shadow: 0 2px 8px #0004;
+}
+body:has(.photo-album[open]) #root > .anthem { display: none; }
+@media print {
+  button.anthem { display: none; }
 }

@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { announcementText } from "./announcer.js";
 import { numbers } from "./game.js";
 
-test("every number has a Smorfia entry and a recorded announcement", () => {
+test("every number has a Smorfia entry and an Italian-only announcement", () => {
   const entries = JSON.parse(
     readFileSync(new URL("./smorfia.json", import.meta.url)),
   );
@@ -13,9 +14,8 @@ test("every number has a Smorfia entry and a recorded announcement", () => {
     const [phrase, translation] = entries[number];
     assert.ok(phrase.trim());
     assert.equal(typeof translation, "string");
-    const clip = readFileSync(
-      new URL(`./assets/smorfia/${number}.mp3`, import.meta.url),
-    );
-    assert.ok(clip.length > 4096, `Missing or truncated audio for ${number}`);
+    assert.equal(announcementText(number), `${number}! ${translation || phrase}`);
   }
+  assert.equal(announcementText(4), "4! Il maiale");
+  assert.equal(announcementText(1), "1! L’Italia");
 });

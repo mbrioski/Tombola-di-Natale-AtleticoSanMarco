@@ -1,13 +1,11 @@
-import smorfia from "./smorfia.json";
+import smorfia from "./smorfia.json" with { type: "json" };
 
-const clips = import.meta.glob("./assets/smorfia/*.mp3", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
+export function announcementText(number) {
+  const [phrase, translation] = smorfia[number];
+  return `${number}! ${translation || phrase}`;
+}
 
 let context;
-let source;
 let current;
 
 const tones = new Set();
@@ -37,63 +35,36 @@ export function stopAnnouncement() {
   tones.clear();
   current?.abort();
   current = null;
-  if (source) {
-    source.onended = null;
-    source.stop();
-    source = null;
-  }
 }
 
-// Unlock audio on the button click and load just this draw during the animation.
+// Unlock the chimes on click, then speak when the ball is revealed.
 export function prepareAnnouncement(
   number,
   { draw = false, prize = false } = {},
 ) {
   stopAnnouncement();
-  const request = new AbortController();
-  current = request;
-  const { signal } = request;
-  const buffer = (async () => {
+  current = new AbortController();
+  const { signal } = current;
+  if (window.AudioContext && draw) {
     context ??= new AudioContext();
-    const ready = context.resume();
-    if (draw) chime();
-    await ready;
-    const response = await fetch(clips[`./assets/smorfia/${number}.mp3`], {
-      signal,
-    });
-    if (!response.ok) throw new Error("Missing announcement");
-    return context.decodeAudioData(await response.arrayBuffer());
-  })().catch(() => null);
+    context.resume().catch(() => {});
+    chime();
+  }
 
   const onFinish = () => {
     if (prize && !signal.aborted) chime(true);
   };
-  return async () => {
-    const data = await buffer;
+  return () => {
     if (signal.aborted) return;
-    if (!data) {
-      if (window.speechSynthesis) {
-        const text = [number, ...smorfia[number]].filter(Boolean).join("! ");
-        const voice = new SpeechSynthesisUtterance(text);
-        voice.lang = "it-IT";
-        voice.pitch = 1.15;
-        voice.onend = () => {
-          if (!signal.aborted) onFinish();
-        };
-        signal.addEventListener("abort", () => speechSynthesis.cancel(), {
-          once: true,
-        });
-        speechSynthesis.speak(voice);
-      } else onFinish();
-      return;
-    }
-    source = context.createBufferSource();
-    source.buffer = data;
-    source.connect(context.destination);
-    source.onended = () => {
-      source = null;
-      onFinish();
-    };
-    source.start();
+    if (!window.speechSynthesis) return onFinish();
+    const voice = new SpeechSynthesisUtterance(announcementText(number));
+    voice.lang = "it-IT";
+    voice.pitch = 1.15;
+    voice.onend = onFinish;
+    voice.onerror = onFinish;
+    signal.addEventListener("abort", () => speechSynthesis.cancel(), {
+      once: true,
+    });
+    speechSynthesis.speak(voice);
   };
 }

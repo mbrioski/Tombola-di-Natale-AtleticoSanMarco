@@ -57,8 +57,13 @@ export default function Instructions({ rolling }) {
             per nome o numero.
           </p>
           <p>
+            <b>Estrazione automatica</b> estrae subito un numero e poi uno ogni
+            45 secondi. Le estrazioni saltano i turni in cui è aperta una
+            finestra. Premi <b>Ferma estrazione</b> per tornare alla modalità manuale.
+          </p>
+          <p>
             Con <b>Audio on</b> una voce annuncia il numero e il significato
-            della Smorfia napoletana. Tocca la frase sotto la pallina per
+            in italiano. Tocca la frase sotto la pallina per
             riascoltarla. Alcune espressioni tradizionali sono esplicite.{" "}
             <b>Audio off</b> silenzia voce e suoni.
           </p>

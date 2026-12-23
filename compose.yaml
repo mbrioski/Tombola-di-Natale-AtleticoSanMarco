@@ -1,4 +1,4 @@
-name: tombola-di-natale
+name: tombola-atletico-san-marco
 services:
   tombola:
     build: .

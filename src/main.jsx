@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useEffectEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Grid3x3,
@@ -9,6 +9,8 @@ import {
   Speech,
   X,
   Shuffle,
+  Timer,
+  CircleStop,
 } from "lucide-react";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/playfair-display/latin-700.css";
@@ -61,6 +63,7 @@ function App() {
       return null;
     }
   });
+  const [automatic, setAutomatic] = useState(false);
   const [rolling, setRolling] = useState(false);
   const [audio, setAudio] = useState(true);
   const [error, setError] = useState(false);
@@ -87,16 +90,32 @@ function App() {
     setGame(next);
   }
   function setup(newCards) {
+    setAutomatic(false);
     stopAnnouncement();
     commit({ deck: game?.deck || [], count: 0, cards: newCards });
   }
   useEffect(() => {
     function sync(event) {
-      if (event.key === key) setGame(restore(event.newValue));
+      if (event.key !== key) return;
+      setAutomatic(false);
+      setGame(restore(event.newValue));
     }
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, []);
+  const autoDraw = useEffectEvent(() => {
+    if (!done && !document.querySelector("dialog[open]")) extract(!active);
+  });
+  useEffect(() => {
+    if (!automatic) return;
+    if (done) {
+      setAutomatic(false);
+      return;
+    }
+    const timer = setInterval(autoDraw, 45_000);
+    return () => clearInterval(timer);
+  }, [automatic, done]);
+
   function extract(fresh) {
     if (rolling || celebration?.length) return;
     if (done) {
@@ -128,7 +147,7 @@ function App() {
   return (
     <>
       <Pine />
-      <PhotoCollage />
+      <PhotoCollage audio={audio} />
       <PrintCards cards={cards} />
       <main>
         <div className="game-title">
@@ -176,7 +195,7 @@ function App() {
             </div>
             <button
               className="primary"
-              disabled={rolling}
+              disabled={rolling || automatic}
               onClick={() => extract(!active || done)}
             >
               {!active ? (
@@ -191,6 +210,17 @@ function App() {
                 : done
                   ? "Nuova partita"
                   : "Estrai numero"}
+            </button>
+            <button
+              className="auto-draw"
+              disabled={!automatic && (rolling || done)}
+              onClick={() => {
+                setAutomatic(!automatic);
+                if (!automatic) extract(!active);
+              }}
+            >
+              {automatic ? <CircleStop /> : <Timer />}
+              {automatic ? "Ferma estrazione" : "Estrazione automatica"}
             </button>
             <div className="controls">
               <button

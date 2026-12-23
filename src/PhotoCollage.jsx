@@ -1,4 +1,5 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import anthem from "./assets/inno-san-marco.mp3";
 import { X } from "lucide-react";
 import "./collage.css";
 
@@ -17,38 +18,57 @@ const photos = [
   label, tilt, delay,
 }));
 
-export default function PhotoCollage() {
+export default function PhotoCollage({ audio }) {
   const dialog = useRef(null);
   const [selected, setSelected] = useState(null);
 
-  const collage = useRef(null);
+  const skipped = useRef(false);
   const gallery = useRef(null);
   const landed = useRef(0);
-  const skipped = useRef(false);
+  const player = useRef(null);
+  const [finished, setFinished] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const blocked = useRef(false);
 
-  useLayoutEffect(() => {
-    const layer = collage.current;
-    const board = document.querySelector(".board-numbers");
-    const observer = new ResizeObserver(() => {
-      const area = layer.getBoundingClientRect();
-      const grid = board.getBoundingClientRect();
-      layer.style.setProperty("--left", (grid.left - area.left) + "px");
-      layer.style.setProperty("--top", (grid.top - area.top) + "px");
-      layer.style.setProperty("--w", grid.width + "px");
-      layer.style.setProperty("--h", grid.height + "px");
+  function playAnthem() {
+    player.current.play().catch((error) => {
+      blocked.current = error.name === "NotAllowedError";
     });
-    observer.observe(layer);
-    observer.observe(board);
-    return () => observer.disconnect();
-  }, []);
+  }
+
+  const soundButton = audio && !finished && (
+    <button
+      className="anthem"
+      onClick={(event) => {
+        event.stopPropagation();
+        if (playing) player.current.pause();
+        else playAnthem();
+      }}
+    >
+      {playing ? "Silenzia inno" : "Ascolta inno"}
+    </button>
+  );
 
   useEffect(() => {
-    // Don't interrupt someone who has already started playing.
-    const skip = () => { skipped.current = true; };
-    window.addEventListener("pointerdown", skip, { once: true });
-    window.addEventListener("keydown", skip, { once: true });
+    const music = player.current;
+    playAnthem();
+    function skip(event) {
+      if (gallery.current.open || event.target.closest?.(".anthem") || event.key === "Tab") return;
+      if (
+        blocked.current && !music.muted &&
+        !event.target.closest?.("button, a, input, select, textarea, dialog") &&
+        (event.type === "click" || event.key === "Enter" || event.key === " ")
+      ) {
+        playAnthem();
+        return;
+      }
+      skipped.current = true;
+    }
+    window.addEventListener("click", skip);
+    window.addEventListener("keydown", skip);
     return () => {
-      window.removeEventListener("pointerdown", skip);
+      music.pause();
+      window.removeEventListener("click", skip);
       window.removeEventListener("keydown", skip);
     };
   }, []);
@@ -99,14 +119,30 @@ export default function PhotoCollage() {
 
   return (
     <>
-      <div ref={collage} className="photo-collage" onAnimationEnd={onLanding}>
-        {photos.map((photo) => (
+      <audio
+        ref={player}
+        src={anthem}
+        autoPlay
+        muted={!audio}
+        preload="auto"
+        onEnded={() => setFinished(true)}
+        onPlaying={() => {
+          blocked.current = false;
+          setPlaying(true);
+        }}
+        onPause={() => setPlaying(false)}
+      />
+      {soundButton}
+      <div className="photo-collage" onAnimationEnd={onLanding}>
+        {photos.map((photo, index) => (
           <button
             key={photo.src}
             aria-label={`Ingrandisci foto: ${photo.label}`}
             aria-haspopup="dialog"
             onClick={() => openPhoto(photo)}
             style={{
+              "--index": index,
+              "--row": Math.floor(index / 2),
               "--tilt": `${photo.tilt}deg`,
               "--delay": `${photo.delay}s`,
             }}
@@ -119,14 +155,20 @@ export default function PhotoCollage() {
         ref={gallery}
         className="photo-album"
         aria-label="Foto del San Marco"
-        onClick={() => gallery.current.close()}
-        onClose={() => gallery.current.getAnimations({ subtree: true }).forEach((a) => a.cancel())}
+        onClick={(event) => {
+          if (audio && blocked.current && !event.target.closest("button")) playAnthem();
+          else gallery.current.close();
+        }}
+        onClose={() => {
+          gallery.current.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+        }}
       >
         {photos.map((photo) => (
           <figure key={photo.src}>
             <img src={photo.src} alt={photo.label} />
           </figure>
         ))}
+        {soundButton}
         <button aria-label="Salta presentazione"><X /></button>
       </dialog>
       <dialog
