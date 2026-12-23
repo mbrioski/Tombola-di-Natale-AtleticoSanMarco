@@ -57,9 +57,11 @@ export default function Instructions({ rolling }) {
             per nome o numero.
           </p>
           <p>
-            <b>Estrazione automatica</b> estrae subito un numero e poi uno ogni
-            45 secondi. Le estrazioni saltano i turni in cui è aperta una
-            finestra. Premi <b>Ferma estrazione</b> per tornare alla modalità manuale.
+            Scegli un intervallo di <b>20, 30 o 45 secondi</b> e premi{" "}
+            <b>Estrazione automatica</b> per estrarre subito il primo numero.
+            Se cambi intervallo, il conteggio riparte da quel momento.
+            Il gioco salta le estrazioni mentre una finestra è aperta.
+            Premi <b>Ferma estrazione</b> per tornare alla modalità manuale.
           </p>
           <p>
             Con <b>Audio on</b> una voce annuncia il numero e il significato
@@ -81,7 +83,8 @@ export default function Instructions({ rolling }) {
           <h3>4. Riprendi o ricomincia</h3>
           <p>
             La partita si salva in questo browser. <b>Ricomincia</b> azzera
-            estrazioni e premi dopo la conferma e conserva cartelle e nomi.
+            le estrazioni e rimuove premi, cartelle e nomi dopo la conferma.
+            I premi automatici si attivano solo se generi nuove cartelle.
           </p>
         </div>
         <a

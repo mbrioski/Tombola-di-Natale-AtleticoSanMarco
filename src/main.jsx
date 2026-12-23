@@ -63,6 +63,7 @@ function App() {
       return null;
     }
   });
+  const [intervalSeconds, setIntervalSeconds] = useState(45);
   const [automatic, setAutomatic] = useState(false);
   const [rolling, setRolling] = useState(false);
   const [audio, setAudio] = useState(true);
@@ -112,14 +113,15 @@ function App() {
       setAutomatic(false);
       return;
     }
-    const timer = setInterval(autoDraw, 45_000);
+    const timer = setInterval(autoDraw, intervalSeconds * 1000);
     return () => clearInterval(timer);
-  }, [automatic, done]);
+  }, [automatic, done, intervalSeconds]);
 
   function extract(fresh) {
     if (rolling || celebration?.length) return;
     if (done) {
-      setup(cards);
+      if (cards.length) dialog.current.showModal();
+      else setup([]);
       return;
     }
     const next = fresh ? start(game) : draw(game);
@@ -222,6 +224,18 @@ function App() {
               {automatic ? <CircleStop /> : <Timer />}
               {automatic ? "Ferma estrazione" : "Estrazione automatica"}
             </button>
+            <div className="draw-interval" role="group" aria-label="Intervallo di estrazione automatica">
+              {[20, 30, 45].map((seconds) => (
+                <button
+                  key={seconds}
+                  aria-label={`${seconds} secondi`}
+                  aria-pressed={intervalSeconds === seconds}
+                  onClick={() => setIntervalSeconds(seconds)}
+                >
+                  {seconds} s
+                </button>
+              ))}
+            </div>
             <div className="controls">
               <button
                 disabled={rolling}
@@ -295,8 +309,10 @@ function App() {
           </button>
         </div>
         <p>
-          Le estrazioni e i premi saranno azzerati. Potrai preparare le cartelle
-          prima di iniziare di nuovo.
+          Le estrazioni saranno azzerate.{" "}
+          {!!cards.length && "Le cartelle, i nomi e i premi saranno rimossi. "}
+          Se usi cartelle esterne, inizia senza generarne di nuove e controlla
+          le vincite a mano.
         </p>
         <div className="row">
           <button onClick={() => dialog.current.close()}>Annulla</button>
@@ -304,7 +320,7 @@ function App() {
             className="confirm"
             onClick={() => {
               dialog.current.close();
-              setup(cards);
+              setup([]);
             }}
           >
             Nuova partita

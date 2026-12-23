@@ -25,7 +25,7 @@ In [src/cards.js](src/cards.js), `generate` creates sets of six cards. Each set 
 
 A row can win more than one prize. Each prize is awarded once, with all ties recognized. When you use digital cards, the game ends at the first Tombola.
 
-**Restart** (*Ricomincia*) clears the draws and prizes but keeps the cards and player names in the browser. To delete them, open the cards before the next draw and select **Remove all** (*Rimuovi tutte*), then **Confirm** (*Conferma*).
+Confirming **Restart** (*Ricomincia*) clears draws, prizes, cards and player names. Generate new cards to enable automatic prizes. With external cards, check prizes manually and draw up to 90 numbers.
 
 ## Print and cut out the cards
 

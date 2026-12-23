@@ -53,3 +53,9 @@ test("premi sulla stessa riga, ex aequo e nessuna riassegnazione", () => {
   );
   for (const a of awards) assert.deepEqual(a.winners, [0, 1]);
 });
+
+test("senza cartelle digitali non ci sono premi nemmeno al 90° numero", () => {
+  const saved = JSON.stringify({ deck: numbers, count: 90, cards: [] });
+  const game = restore(saved);
+  assert.deepEqual(results(game.cards, game.deck), []);
+});

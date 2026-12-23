@@ -184,7 +184,7 @@ i {
   position: absolute;
   left: 50%;
   height: 100%;
-  width: min(67cqw, 76cqh);
+  width: min(67%, 205px);
   transform: translateX(-50%);
   transform-origin: top;
 }
@@ -309,6 +309,23 @@ button svg {
   color: #fff0c1;
   font-size: 15px;
 }
+.draw-interval {
+  display: flex;
+  width: 100%;
+  gap: 4px;
+  margin-top: 8px;
+}
+.draw-interval button {
+  flex: 1;
+  min-height: 34px;
+  border-radius: 9px;
+  background: #ffffff12;
+  font-size: 14px;
+}
+.draw-interval button[aria-pressed="true"] {
+  background: #f3cf82;
+  color: #123d32;
+}
 .controls {
   margin-top: 10px;
   font-size: 14px;
@@ -388,11 +405,11 @@ dialog::backdrop {
   .machine {
     display: grid;
     grid-template-columns: 44% 56%;
-    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-rows: 1fr auto auto auto 1fr;
     padding: 0 20px 0 0;
   }
   .scene {
-    grid-row: 1/5;
+    grid-row: 1/6;
     min-height: 180px;
     width: 100%;
     height: 100%;

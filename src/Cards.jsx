@@ -19,7 +19,7 @@ export function PrizeBar({ cards, awards, active, rolling, open }) {
         {!!cards.length && <PrintButton disabled={rolling} />}
       </div>
       <div>
-        {prizes.map((name) => (
+        {!!cards.length && prizes.map((name) => (
           <span
             key={name}
             className={awards.some((a) => a.name === name) ? "won" : ""}

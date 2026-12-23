@@ -89,6 +89,7 @@ export function validCards(cards) {
 
 // The second through fifth matches in each row determine when it qualifies for each row prize.
 export function results(cards, drawn) {
+  if (!cards.length) return [];
   const times = new Map(drawn.map((n, i) => [n, i + 1]));
   const awards = prizes.map((name) => ({ name, turn: Infinity, winners: [] }));
   function record(index, turn, id) {
